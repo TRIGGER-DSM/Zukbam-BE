@@ -16,7 +16,8 @@ import java.util.List;
 
 public interface GroupMemberRepository extends JpaRepository<GroupMember, GroupMemberId> {
 
-    @EntityGraph(attributePaths = "user")
+    // 멤버 목록에 랭크 이름도 나가므로 함께 가져온다
+    @EntityGraph(attributePaths = {"user", "user.rank"})
     List<GroupMember> findAllByGroupOrderByJoinedAtAsc(Group group);
 
     @EntityGraph(attributePaths = "group")

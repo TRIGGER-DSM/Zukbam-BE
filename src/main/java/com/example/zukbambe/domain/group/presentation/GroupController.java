@@ -96,6 +96,8 @@ public class GroupController {
     /**
      * 그룹 상세 조회<p>
      * 그룹 멤버와 선생님만 볼 수 있다. 멤버 목록은 가입한 순서대로 나온다.
+     * 멤버마다 이메일, 학번(선생님은 null), 랭크, XP, 푼 문제 수, 제출 수, 정답률을 함께 내려준다.
+     * 정답률(accuracy)은 채점이 끝난 제출 중 정답의 비율(%)이고, 채점이 끝난 제출이 없으면 null이다.
      */
     @GetMapping("/{groupId}")
     public GroupDetailResponse getGroup(@PathVariable Long groupId) {
