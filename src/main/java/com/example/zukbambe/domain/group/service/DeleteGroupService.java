@@ -23,7 +23,7 @@ public class DeleteGroupService {
     @Transactional
     public void execute(Long groupId) {
         Group group = groupFacade.getGroupById(groupId);
-        groupFacade.getOwner(group, userFacade.getCurrentUserId());
+        groupFacade.checkManageable(group, userFacade.getCurrentUser());
 
         groupInvitationRepository.deleteAllByGroup(group);
         groupMemberRepository.deleteAllByGroup(group);

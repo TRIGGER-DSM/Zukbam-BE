@@ -69,7 +69,7 @@ public class GroupController {
 
     /**
      * 그룹 상세 조회<p>
-     * 그룹 멤버만 볼 수 있다. 멤버 목록은 가입한 순서대로 나온다.
+     * 그룹 멤버와 선생님만 볼 수 있다. 멤버 목록은 가입한 순서대로 나온다.
      */
     @GetMapping("/{groupId}")
     public GroupDetailResponse getGroup(@PathVariable Long groupId) {
@@ -78,7 +78,7 @@ public class GroupController {
 
     /**
      * 그룹 수정<p>
-     * 그룹장만 수정할 수 있다. type을 생략하면 유형은 그대로 두고, 유형을 바꾸는 것은 선생님만 할 수 있다.
+     * 그룹장과 선생님만 수정할 수 있다. type을 생략하면 유형은 그대로 두고, 유형을 바꾸는 것은 선생님만 할 수 있다.
      */
     @PutMapping("/{groupId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -88,7 +88,7 @@ public class GroupController {
 
     /**
      * 그룹 삭제<p>
-     * 그룹장만 삭제할 수 있다. 그룹의 멤버와 초대도 같이 지워진다.
+     * 그룹장과 선생님만 삭제할 수 있다. 그룹의 멤버와 초대도 같이 지워진다.
      */
     @DeleteMapping("/{groupId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -119,7 +119,7 @@ public class GroupController {
 
     /**
      * 그룹 멤버 내보내기<p>
-     * 그룹장만 할 수 있다. 그룹장 본인은 내보낼 수 없다.
+     * 그룹장과 선생님만 할 수 있다. 그룹장은 내보낼 수 없다.
      */
     @DeleteMapping("/{groupId}/members/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

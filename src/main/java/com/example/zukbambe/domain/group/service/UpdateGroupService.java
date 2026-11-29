@@ -22,7 +22,7 @@ public class UpdateGroupService {
     public void execute(Long groupId, GroupRequest request) {
         User user = userFacade.getCurrentUser();
         Group group = groupFacade.getGroupById(groupId);
-        groupFacade.getOwner(group, user.getUserId());
+        groupFacade.checkManageable(group, user);
 
         // 유형을 보내지 않는 기존 화면에서 수정해도 유형이 바뀌지 않도록 생략하면 그대로 둔다
         GroupType type = request.type() != null ? request.type() : group.getType();

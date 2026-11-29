@@ -20,8 +20,7 @@ public class QueryGroupDetailService {
     @Transactional(readOnly = true)
     public GroupDetailResponse execute(Long groupId) {
         Group group = groupFacade.getGroupById(groupId);
-        // 그룹 상세는 멤버만 볼 수 있다
-        groupFacade.getMember(group, userFacade.getCurrentUserId());
+        groupFacade.checkReadable(group, userFacade.getCurrentUser());
 
         return GroupDetailResponse.of(group, groupMemberRepository.findAllByGroupOrderByJoinedAtAsc(group));
     }
