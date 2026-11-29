@@ -1,11 +1,13 @@
 package com.example.zukbambe.domain.group.presentation;
 
 import com.example.zukbambe.domain.group.domain.enums.GroupType;
+import com.example.zukbambe.domain.group.presentation.dto.request.AddGroupMembersRequest;
 import com.example.zukbambe.domain.group.presentation.dto.request.GroupOwnerTransferRequest;
 import com.example.zukbambe.domain.group.presentation.dto.request.GroupRequest;
 import com.example.zukbambe.domain.group.presentation.dto.response.GroupDetailResponse;
 import com.example.zukbambe.domain.group.presentation.dto.response.GroupListResponse;
 import com.example.zukbambe.domain.group.presentation.dto.response.GroupSearchListResponse;
+import com.example.zukbambe.domain.group.service.AddGroupMembersService;
 import com.example.zukbambe.domain.group.service.CreateGroupService;
 import com.example.zukbambe.domain.group.service.DeleteGroupService;
 import com.example.zukbambe.domain.group.service.LeaveGroupService;
@@ -49,6 +51,7 @@ public class GroupController {
     private final QueryGroupDetailService queryGroupDetailService;
     private final UpdateGroupService updateGroupService;
     private final DeleteGroupService deleteGroupService;
+    private final AddGroupMembersService addGroupMembersService;
     private final LeaveGroupService leaveGroupService;
     private final RemoveGroupMemberService removeGroupMemberService;
     private final TransferGroupOwnerService transferGroupOwnerService;
@@ -117,6 +120,18 @@ public class GroupController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteGroup(@PathVariable Long groupId) {
         deleteGroupService.execute(groupId);
+    }
+
+    /**
+     * 그룹 멤버 바로 추가<p>
+     * TEACHER 권한 필요. 초대와 달리 학생이 수락하지 않아도 바로 일반 멤버가 된다. 선생님이 그 그룹 멤버가 아니어도 된다.
+     * 이미 멤버인 유저는 건너뛰고, 추가된 유저에게 대기 중이던 이 그룹 초대는 취소된다.
+     * 한 번에 500명까지 넣을 수 있고, 없는 유저가 섞여 있으면 아무도 추가되지 않는다.
+     */
+    @PostMapping("/{groupId}/members")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addGroupMembers(@PathVariable Long groupId, @RequestBody @Valid AddGroupMembersRequest request) {
+        addGroupMembersService.execute(groupId, request.userIds());
     }
 
     /**
