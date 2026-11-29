@@ -44,6 +44,15 @@ public interface SolutionRepository extends JpaRepository<Solution, Long> {
         Pageable pageable
     );
 
+    // 유저마다 따로 세지 않도록 주어진 유저들의 제출을 결과별로 한 번에 센다
+    @Query("""
+        select s.user.userId as userId, s.status as status, count(s) as submissionCount
+        from Solution s
+        where s.user.userId in :userIds
+        group by s.user.userId, s.status
+        """)
+    List<UserStatusCountRow> countByUserIdsAndStatus(@Param("userIds") Collection<Long> userIds);
+
     @Query("select s.solutionId from Solution s where s.status = :status order by s.solutionId")
     List<Long> findIdsByStatus(@Param("status") Status status);
 

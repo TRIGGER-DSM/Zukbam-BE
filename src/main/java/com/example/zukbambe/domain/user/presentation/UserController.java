@@ -28,7 +28,9 @@ public class UserController {
 
     /**
      * 내 프로필 조회<p>
-     * XP, 랭크, 푼 문제 수도 같이 내려준다. 선생님은 학생 정보(student)가 null이다.
+     * XP, 랭크, 푼 문제 수, 제출 수, 정답률도 같이 내려준다. 선생님은 학생 정보(student)가 null이다.
+     * 정답률(accuracy)은 채점이 끝난 제출 중 정답의 비율(%)이고 소수 첫째 자리까지 나온다.
+     * 채점 중이거나 채점 서버 오류가 난 제출은 제출 수에만 들어가고, 채점이 끝난 제출이 없으면 정답률은 null이다.
      */
     @GetMapping("/me")
     public UserProfileResponse getMyProfile() {
@@ -52,7 +54,9 @@ public class UserController {
 
     /**
      * 유저 프로필 조회<p>
-     * XP, 랭크, 푼 문제 수도 같이 내려준다. 선생님은 학생 정보(student)가 null이다.
+     * XP, 랭크, 푼 문제 수, 제출 수, 정답률도 같이 내려준다. 선생님은 학생 정보(student)가 null이다.
+     * 정답률(accuracy)은 채점이 끝난 제출 중 정답의 비율(%)이고 소수 첫째 자리까지 나온다.
+     * 채점 중이거나 채점 서버 오류가 난 제출은 제출 수에만 들어가고, 채점이 끝난 제출이 없으면 정답률은 null이다.
      */
     @GetMapping("/{userId}")
     public UserProfileResponse getUserProfile(@PathVariable Long userId) {
