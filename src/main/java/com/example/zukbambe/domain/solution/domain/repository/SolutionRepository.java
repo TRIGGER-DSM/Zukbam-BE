@@ -1,6 +1,7 @@
 package com.example.zukbambe.domain.solution.domain.repository;
 
 import com.example.zukbambe.domain.solution.domain.Solution;
+import com.example.zukbambe.domain.solution.domain.enums.Language;
 import com.example.zukbambe.domain.solution.domain.enums.Status;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +25,7 @@ public interface SolutionRepository extends JpaRepository<Solution, Long> {
         """)
     Optional<Solution> findWithProblemBySolutionId(@Param("solutionId") Long solutionId);
 
+    // 문제 제목은 LIKE 대신 locate로 찾아서 %, _도 글자 그대로 찾는다. 그룹은 지금 그 그룹에 속한 멤버의 제출만 고른다
     @Query(value = """
         select s
         from Solution s
@@ -31,6 +33,12 @@ public interface SolutionRepository extends JpaRepository<Solution, Long> {
         join fetch s.problem p
         where (:problemId is null or p.problemId = :problemId)
           and (:email is null or u.email = :email)
+          and (:status is null or s.status = :status)
+          and (:language is null or s.language = :language)
+          and (cast(:start as LocalDateTime) is null or s.submittedAt >= :start)
+          and (cast(:end as LocalDateTime) is null or s.submittedAt < :end)
+          and (:problemTitle is null or locate(lower(cast(:problemTitle as String)), lower(p.title)) > 0)
+          and (:groupId is null or u.userId in (select m.id.userId from GroupMember m where m.id.groupId = :groupId))
         """,
         countQuery = """
         select count(s)
@@ -39,10 +47,22 @@ public interface SolutionRepository extends JpaRepository<Solution, Long> {
         join s.problem p
         where (:problemId is null or p.problemId = :problemId)
           and (:email is null or u.email = :email)
+          and (:status is null or s.status = :status)
+          and (:language is null or s.language = :language)
+          and (cast(:start as LocalDateTime) is null or s.submittedAt >= :start)
+          and (cast(:end as LocalDateTime) is null or s.submittedAt < :end)
+          and (:problemTitle is null or locate(lower(cast(:problemTitle as String)), lower(p.title)) > 0)
+          and (:groupId is null or u.userId in (select m.id.userId from GroupMember m where m.id.groupId = :groupId))
         """)
     Page<Solution> findAllByFilter(
         @Param("problemId") Long problemId,
         @Param("email") String email,
+        @Param("status") Status status,
+        @Param("language") Language language,
+        @Param("start") LocalDateTime start,
+        @Param("end") LocalDateTime end,
+        @Param("problemTitle") String problemTitle,
+        @Param("groupId") Long groupId,
         Pageable pageable
     );
 
