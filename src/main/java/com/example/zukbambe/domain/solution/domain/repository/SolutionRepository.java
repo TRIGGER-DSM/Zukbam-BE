@@ -28,14 +28,16 @@ public interface SolutionRepository extends JpaRepository<Solution, Long> {
         select s
         from Solution s
         join fetch s.user u
-        where (:problemId is null or s.problem.problemId = :problemId)
+        join fetch s.problem p
+        where (:problemId is null or p.problemId = :problemId)
           and (:email is null or u.email = :email)
         """,
         countQuery = """
         select count(s)
         from Solution s
         join s.user u
-        where (:problemId is null or s.problem.problemId = :problemId)
+        join s.problem p
+        where (:problemId is null or p.problemId = :problemId)
           and (:email is null or u.email = :email)
         """)
     Page<Solution> findAllByFilter(
