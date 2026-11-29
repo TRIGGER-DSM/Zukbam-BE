@@ -7,8 +7,10 @@ import com.example.zukbambe.domain.solution.presentation.dto.request.SubmitSolut
 import com.example.zukbambe.domain.solution.presentation.dto.response.RunSolutionResponse;
 import com.example.zukbambe.domain.solution.presentation.dto.response.SolutionListResponse;
 import com.example.zukbambe.domain.solution.presentation.dto.response.SolutionResponse;
+import com.example.zukbambe.domain.solution.presentation.dto.response.SolutionStatisticsResponse;
 import com.example.zukbambe.domain.solution.service.QuerySolutionDetailService;
 import com.example.zukbambe.domain.solution.service.QuerySolutionListService;
+import com.example.zukbambe.domain.solution.service.QuerySolutionStatisticsService;
 import com.example.zukbambe.domain.solution.service.RunSolutionService;
 import com.example.zukbambe.domain.solution.service.SubmitSolutionService;
 import com.example.zukbambe.domain.solution.service.dto.SolutionFilter;
@@ -40,6 +42,7 @@ public class SolutionController {
     private final SubmitSolutionService submitSolutionService;
     private final QuerySolutionListService querySolutionListService;
     private final QuerySolutionDetailService querySolutionDetailService;
+    private final QuerySolutionStatisticsService querySolutionStatisticsService;
     private final RunSolutionService runSolutionService;
 
     /**
@@ -102,6 +105,23 @@ public class SolutionController {
             .problemTitle(problemTitle)
             .groupId(groupId)
             .build());
+    }
+
+    /**
+     * 제출 통계 조회<p>
+     * TEACHER 권한 필요. 대시보드에 쓰는 학생 제출 통계로, 선생님의 제출은 세지 않는다.
+     * totalCount는 전체 제출 수, acceptedCount는 정답 수, wrongCount는 오답(틀렸습니다, 시간 초과, 런타임 에러, 컴파일 에러) 수이다.
+     * 채점 중이거나 채점 서버 오류가 난 제출은 전체 제출 수에만 들어간다.
+     * accuracy는 정답 / (정답 + 오답)을 백분율로 소수 첫째 자리까지 나타내고, 채점이 끝난 제출이 없으면 null이다.
+     * 합계는 전체 기간 기준이고, weekly는 이번 주를 포함한 최근 weeks주(월요일 시작)를 오래된 순서로 내려준다. 제출이 없는 주도 0으로 나온다.
+     * groupId를 주면 지금 그 그룹에 속한 학생의 제출만 센다.
+     */
+    @GetMapping("/statistics")
+    public SolutionStatisticsResponse getSolutionStatistics(
+        @RequestParam(required = false) Long groupId,
+        @RequestParam(defaultValue = "8") @Min(1) @Max(52) int weeks
+    ) {
+        return querySolutionStatisticsService.execute(groupId, weeks);
     }
 
     /**

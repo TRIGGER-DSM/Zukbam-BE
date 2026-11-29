@@ -75,6 +75,24 @@ public interface SolutionRepository extends JpaRepository<Solution, Long> {
         """)
     List<UserStatusCountRow> countByUserIdsAndStatus(@Param("userIds") Collection<Long> userIds);
 
+    // 학생 제출을 주(월요일 시작)와 결과별로 센다. submitted_at은 한국 시간으로 저장되므로 그대로 자른다.
+    // groupId가 있으면 지금 그 그룹에 속한 학생의 제출만 센다
+    @Query(
+        value = """
+            select cast(date_trunc('week', s.submitted_at) as date) as "weekStart",
+                   s.status as "status",
+                   count(*) as "submissionCount"
+            from tbl_solutions s
+            join tbl_users u on u.user_id = s.user_id
+            where u.role = 'STUDENT'
+              and (cast(:groupId as bigint) is null
+                   or s.user_id in (select m.user_id from tbl_group_members m where m.group_id = cast(:groupId as bigint)))
+            group by 1, 2
+            """,
+        nativeQuery = true
+    )
+    List<WeeklyStatusCountRow> countStudentSubmissionsByWeekAndStatus(@Param("groupId") Long groupId);
+
     @Query("select s.solutionId from Solution s where s.status = :status order by s.solutionId")
     List<Long> findIdsByStatus(@Param("status") Status status);
 
