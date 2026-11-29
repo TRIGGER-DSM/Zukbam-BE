@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/notices").hasRole(Role.TEACHER.name())
                 .requestMatchers(HttpMethod.PUT, "/notices/*").hasRole(Role.TEACHER.name())
                 .requestMatchers(HttpMethod.DELETE, "/notices/*").hasRole(Role.TEACHER.name())
+                // 선생님 관리 화면(대시보드, 학생 성취도, 그룹 관리)
+                .requestMatchers(HttpMethod.GET, "/groups").hasRole(Role.TEACHER.name())
                 .anyRequest().authenticated()
             )
 

@@ -1,13 +1,16 @@
 package com.example.zukbambe.domain.group.presentation;
 
+import com.example.zukbambe.domain.group.domain.enums.GroupType;
 import com.example.zukbambe.domain.group.presentation.dto.request.GroupOwnerTransferRequest;
 import com.example.zukbambe.domain.group.presentation.dto.request.GroupRequest;
 import com.example.zukbambe.domain.group.presentation.dto.response.GroupDetailResponse;
 import com.example.zukbambe.domain.group.presentation.dto.response.GroupListResponse;
+import com.example.zukbambe.domain.group.presentation.dto.response.GroupSearchListResponse;
 import com.example.zukbambe.domain.group.service.CreateGroupService;
 import com.example.zukbambe.domain.group.service.DeleteGroupService;
 import com.example.zukbambe.domain.group.service.LeaveGroupService;
 import com.example.zukbambe.domain.group.service.QueryGroupDetailService;
+import com.example.zukbambe.domain.group.service.QueryGroupListService;
 import com.example.zukbambe.domain.group.service.QueryMyGroupsService;
 import com.example.zukbambe.domain.group.service.RemoveGroupMemberService;
 import com.example.zukbambe.domain.group.service.TransferGroupOwnerService;
@@ -15,6 +18,8 @@ import com.example.zukbambe.domain.group.service.UpdateGroupService;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,6 +44,7 @@ import java.net.URI;
 public class GroupController {
 
     private final CreateGroupService createGroupService;
+    private final QueryGroupListService queryGroupListService;
     private final QueryMyGroupsService queryMyGroupsService;
     private final QueryGroupDetailService queryGroupDetailService;
     private final UpdateGroupService updateGroupService;
@@ -56,6 +63,22 @@ public class GroupController {
     public ResponseEntity<Void> createGroup(@RequestBody @Valid GroupRequest request) {
         Long groupId = createGroupService.execute(request);
         return ResponseEntity.created(URI.create("/groups/" + groupId)).build();
+    }
+
+    /**
+     * 전체 그룹 목록 조회<p>
+     * TEACHER 권한 필요. 내가 속하지 않은 그룹까지 모든 그룹을 최근에 만든 순서로 보여준다.
+     * type으로 그룹 유형을, keyword로 그룹 이름의 일부(대소문자 구분 없음)를 골라 볼 수 있다.
+     * 그룹마다 멤버 수와 그룹장을 함께 내려준다.
+     */
+    @GetMapping
+    public GroupSearchListResponse getGroups(
+        @RequestParam(required = false) GroupType type,
+        @RequestParam(required = false) String keyword,
+        @RequestParam(defaultValue = "0") @Min(0) int page,
+        @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size
+    ) {
+        return queryGroupListService.execute(type, keyword, page, size);
     }
 
     /**
