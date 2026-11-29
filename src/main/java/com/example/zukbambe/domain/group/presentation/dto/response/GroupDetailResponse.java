@@ -2,6 +2,7 @@ package com.example.zukbambe.domain.group.presentation.dto.response;
 
 import com.example.zukbambe.domain.group.domain.Group;
 import com.example.zukbambe.domain.group.domain.GroupMember;
+import com.example.zukbambe.domain.group.domain.enums.GroupType;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,7 @@ public record GroupDetailResponse(
     Long groupId,
     String title,
     String introduce,
+    GroupType type,
     LocalDateTime createdAt,
     List<GroupMemberResponse> members
 ) {
@@ -20,6 +22,7 @@ public record GroupDetailResponse(
             .groupId(group.getGroupId())
             .title(group.getTitle())
             .introduce(group.getIntroduce())
+            .type(group.getType())
             .createdAt(group.getCreatedAt())
             .members(members.stream().map(GroupMemberResponse::from).toList())
             .build();

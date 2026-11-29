@@ -62,4 +62,7 @@ public class User {
     @JoinColumn(name = "user_rank_id", nullable = false)
     private UserRank rank;
 
+    public boolean isTeacher() {
+        return role == Role.TEACHER;
+    }
 }

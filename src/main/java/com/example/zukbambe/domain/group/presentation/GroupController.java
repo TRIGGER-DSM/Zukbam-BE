@@ -48,7 +48,8 @@ public class GroupController {
 
     /**
      * 그룹 생성<p>
-     * 만든 사람이 그룹장이 된다. 생성된 그룹 경로는 Location 헤더로 반환한다.
+     * 만든 사람이 그룹장이 된다. type은 CLASS(반), STUDY(스터디), SCHOOL(학교) 중 하나이고 생략하면 STUDY다.
+     * 반·학교 그룹은 선생님만 만들 수 있다. 생성된 그룹 경로는 Location 헤더로 반환한다.
      */
     @ApiResponse(responseCode = "201")
     @PostMapping
@@ -77,7 +78,7 @@ public class GroupController {
 
     /**
      * 그룹 수정<p>
-     * 그룹장만 수정할 수 있다.
+     * 그룹장만 수정할 수 있다. type을 생략하면 유형은 그대로 두고, 유형을 바꾸는 것은 선생님만 할 수 있다.
      */
     @PutMapping("/{groupId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
