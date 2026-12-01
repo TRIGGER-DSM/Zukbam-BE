@@ -11,6 +11,9 @@ import java.time.LocalDateTime;
 public record SolutionResponse(
     Long solutionId,
     Long problemId,
+    String problemTitle,
+    Long userId,
+    String userName,
     Language language,
     String code,
     Long memoryUsage,
@@ -22,6 +25,9 @@ public record SolutionResponse(
         return SolutionResponse.builder()
             .solutionId(solution.getSolutionId())
             .problemId(solution.getProblem().getProblemId())
+            .problemTitle(solution.getProblem().getTitle())
+            .userId(solution.getUser().getUserId())
+            .userName(solution.getUser().getName())
             .language(solution.getLanguage())
             .code(codeVisible ? solution.getCode() : null)
             .memoryUsage(solution.getMemoryUsed())

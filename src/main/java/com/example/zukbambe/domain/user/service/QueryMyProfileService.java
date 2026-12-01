@@ -1,9 +1,9 @@
 package com.example.zukbambe.domain.user.service;
 
-import com.example.zukbambe.domain.solvedhistory.domain.repository.SolvedHistoryRepository;
 import com.example.zukbambe.domain.student.domain.repository.StudentRepository;
 import com.example.zukbambe.domain.user.domain.User;
 import com.example.zukbambe.domain.user.facade.UserFacade;
+import com.example.zukbambe.domain.user.facade.UserStatsFacade;
 import com.example.zukbambe.domain.user.presentation.dto.response.StudentInfoResponse;
 import com.example.zukbambe.domain.user.presentation.dto.response.UserProfileResponse;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class QueryMyProfileService {
 
     private final UserFacade userFacade;
+    private final UserStatsFacade userStatsFacade;
     private final StudentRepository studentRepository;
-    private final SolvedHistoryRepository solvedHistoryRepository;
 
     @Transactional(readOnly = true)
     public UserProfileResponse execute() {
@@ -28,10 +28,6 @@ public class QueryMyProfileService {
             .map(StudentInfoResponse::from)
             .orElse(null);
 
-        return UserProfileResponse.of(
-            user,
-            solvedHistoryRepository.countByIdUserId(userId),
-            student
-        );
+        return UserProfileResponse.of(user, userStatsFacade.getStats(userId), student);
     }
 }

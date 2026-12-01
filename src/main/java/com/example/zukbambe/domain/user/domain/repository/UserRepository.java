@@ -9,12 +9,15 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
+
+    long countByUserIdIn(Collection<Long> userIds);
 
     // 읽고 더해서 저장하면 동시 지급 때 한쪽이 사라진다. 한 문장으로 더하고 랭크도 같은 값으로 다시 고른다
     @Modifying

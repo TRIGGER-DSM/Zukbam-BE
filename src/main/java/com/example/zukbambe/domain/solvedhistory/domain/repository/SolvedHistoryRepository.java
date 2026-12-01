@@ -19,6 +19,14 @@ public interface SolvedHistoryRepository extends JpaRepository<SolvedHistory, So
 
     long countByIdUserId(Long userId);
 
+    @Query("""
+        select s.id.userId as userId, count(s) as solvedCount
+        from SolvedHistory s
+        where s.id.userId in :userIds
+        group by s.id.userId
+        """)
+    List<UserSolvedCountRow> countByUserIds(@Param("userIds") Collection<Long> userIds);
+
     // 확인 후 저장하면 같은 문제를 동시에 맞혔을 때 늦은 쪽이 PK 충돌로 롤백된다. 넣은 개수(1/0)로 처음 푼 문제인지 판단한다
     @Modifying
     @Query(

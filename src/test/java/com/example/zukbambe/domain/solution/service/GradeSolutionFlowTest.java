@@ -230,7 +230,10 @@ class GradeSolutionFlowTest {
 
     private Long submit(Language language) {
         submitSolutionService.execute(problem.getProblemId(), new SubmitSolutionRequest(language, "code"));
-        return solutionRepository.findAllByFilter(problem.getProblemId(), user.getEmail(), org.springframework.data.domain.Pageable.unpaged())
+        return solutionRepository.findAllByFilter(
+                problem.getProblemId(), user.getEmail(), null, null, null, null, null, null,
+                org.springframework.data.domain.Pageable.unpaged()
+            )
             .getContent().getFirst().getSolutionId();
     }
 

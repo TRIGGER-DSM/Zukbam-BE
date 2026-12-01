@@ -9,6 +9,7 @@ import com.example.zukbambe.domain.solution.domain.Solution;
 import com.example.zukbambe.domain.solution.domain.enums.Language;
 import com.example.zukbambe.domain.solution.domain.repository.SolutionRepository;
 import com.example.zukbambe.domain.solution.presentation.dto.response.SolutionResponse;
+import com.example.zukbambe.domain.solution.service.dto.SolutionFilter;
 import com.example.zukbambe.domain.solvedhistory.domain.repository.SolvedHistoryRepository;
 import com.example.zukbambe.domain.user.domain.User;
 import com.example.zukbambe.domain.user.domain.enums.Role;
@@ -130,13 +131,14 @@ class QuerySolutionCodeVisibilityTest {
         assertThat(querySolutionDetailService.execute(otherSolution.getSolutionId()).problemId())
             .isEqualTo(problem.getProblemId());
         // 문제로 좁히지 않고 email로만 조회해도 어떤 문제의 풀이인지 알 수 있어야 한다
-        assertThat(querySolutionListService.execute(1, 20, null, other.getEmail()).solutions())
+        assertThat(querySolutionListService.execute(1, 20, SolutionFilter.builder().email(other.getEmail()).build()).solutions())
             .extracting(SolutionResponse::problemId)
             .containsExactly(problem.getProblemId());
     }
 
     private String listCode() {
-        return querySolutionListService.execute(1, 20, problem.getProblemId(), other.getEmail()).solutions().stream()
+        SolutionFilter filter = SolutionFilter.builder().problemId(problem.getProblemId()).email(other.getEmail()).build();
+        return querySolutionListService.execute(1, 20, filter).solutions().stream()
             .filter(response -> response.solutionId().equals(otherSolution.getSolutionId()))
             .findFirst()
             .orElseThrow()

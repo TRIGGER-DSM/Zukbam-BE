@@ -11,6 +11,11 @@ public enum Status {
     COMPILE_ERROR,
     INTERNAL_ERROR;
 
+    // 채점이 끝났는데 정답이 아닌 결과. 채점 중(PENDING)과 채점 서버 오류(INTERNAL_ERROR)는 학생의 오답으로 보지 않는다
+    public boolean isWrong() {
+        return this == WRONG_ANSWER || this == TIME_LIMIT_EXCEEDED || this == RUNTIME_ERROR || this == COMPILE_ERROR;
+    }
+
     public static Status from(JudgeStatus judgeStatus) {
         return switch (judgeStatus) {
             case ACCEPTED -> ACCEPTED;

@@ -23,10 +23,11 @@ public class RemoveGroupMemberService {
     @Transactional
     public void execute(Long groupId, Long userId) {
         Group group = groupFacade.getGroupById(groupId);
-        groupFacade.getOwner(group, userFacade.getCurrentUserId());
+        groupFacade.checkManageable(group, userFacade.getCurrentUser());
 
         GroupMember target = groupMemberRepository.findById(new GroupMemberId(userId, groupId))
             .orElseThrow(GroupMemberNotFoundException::new);
+        // 선생님이 내보내도 그룹장이 없는 그룹이 되므로 그룹장은 내보낼 수 없다
         if (target.isOwner()) {
             throw new GroupOwnerCannotLeaveException();
         }
