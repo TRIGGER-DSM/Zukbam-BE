@@ -137,9 +137,10 @@ class QueryStudentListServiceTest {
 
     @Test
     void 조건이_없으면_모든_학생이_나온다() {
-        StudentListResponse response = queryStudentListService.execute(null, null, 0, 5);
+        // 이 테스트만 돌려도 setUp에서 만든 학생 4명으로 페이지가 차도록 그보다 적게 요청한다
+        StudentListResponse response = queryStudentListService.execute(null, null, 0, 3);
 
-        assertThat(response.students()).hasSize(5);
+        assertThat(response.students()).hasSize(3);
         assertThat(response.totalElements())
             .isEqualTo(jdbcTemplate.queryForObject("select count(*) from tbl_students", Long.class));
     }
